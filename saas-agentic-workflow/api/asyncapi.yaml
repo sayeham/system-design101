@@ -1,0 +1,92 @@
+asyncapi: 3.0.0
+info:
+  title: Agentic Workflow Event Contract
+  version: 1.0.0
+  description: Event contract for workflow orchestration and observability.
+channels:
+  workflow.task.requested:
+    address: workflow.task.requested
+    messages:
+      TaskRequested:
+        $ref: '#/components/messages/TaskRequested'
+  workflow.step.completed:
+    address: workflow.step.completed
+    messages:
+      StepCompleted:
+        $ref: '#/components/messages/StepCompleted'
+  workflow.approval.requested:
+    address: workflow.approval.requested
+    messages:
+      ApprovalRequested:
+        $ref: '#/components/messages/ApprovalRequested'
+operations:
+  publishTaskRequested:
+    action: send
+    channel:
+      $ref: '#/channels/workflow.task.requested'
+  consumeTaskRequested:
+    action: receive
+    channel:
+      $ref: '#/channels/workflow.task.requested'
+  publishStepCompleted:
+    action: send
+    channel:
+      $ref: '#/channels/workflow.step.completed'
+  publishApprovalRequested:
+    action: send
+    channel:
+      $ref: '#/channels/workflow.approval.requested'
+components:
+  messages:
+    TaskRequested:
+      payload:
+        $ref: '#/components/schemas/TaskRequestedPayload'
+    StepCompleted:
+      payload:
+        $ref: '#/components/schemas/StepCompletedPayload'
+    ApprovalRequested:
+      payload:
+        $ref: '#/components/schemas/ApprovalRequestedPayload'
+  schemas:
+    TaskRequestedPayload:
+      type: object
+      required: [tenantId, runId, stepId, taskType, attempt, correlationId]
+      properties:
+        tenantId: { type: string }
+        runId: { type: string }
+        stepId: { type: string }
+        taskType:
+          type: string
+          enum: [planning, retrieval, model_call, tool_call, evaluation]
+        attempt: { type: integer, minimum: 1 }
+        correlationId: { type: string }
+    StepCompletedPayload:
+      type: object
+      required: [tenantId, runId, stepId, status, correlationId]
+      properties:
+        tenantId: { type: string }
+        runId: { type: string }
+        stepId: { type: string }
+        status:
+          type: string
+          enum: [succeeded, failed, waiting_for_approval, retrying]
+        artifactRefs:
+          type: array
+          items: { type: string }
+        correlationId: { type: string }
+    ApprovalRequestedPayload:
+      type: object
+      required: [tenantId, runId, approvalId, riskLevel, requestedByStepId, correlationId]
+      properties:
+        tenantId: { type: string }
+        runId: { type: string }
+        approvalId: { type: string }
+        riskLevel:
+          type: string
+          enum: [medium, high, critical]
+        requestedByStepId: { type: string }
+        summary: { type: string }
+        expiresAt:
+          type: string
+          format: date-time
+        correlationId: { type: string }

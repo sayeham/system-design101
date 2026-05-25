@@ -1,0 +1,140 @@
+openapi: 3.1.0
+info:
+  title: Agentic Workflow SaaS API
+  version: 1.0.0
+  description: Public API contract for creating workflow runs and inspecting status.
+servers:
+  - url: https://api.example.com/v1
+security:
+  - bearerAuth: []
+paths:
+  /workflow-runs:
+    post:
+      summary: Start a workflow run
+      operationId: createWorkflowRun
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWorkflowRunRequest'
+      responses:
+        '202':
+          description: Workflow run accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowRun'
+  /workflow-runs/{runId}:
+    get:
+      summary: Get workflow run status
+      operationId: getWorkflowRun
+      parameters:
+        - name: runId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Workflow run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowRun'
+  /workflow-runs/{runId}/cancel:
+    post:
+      summary: Cancel a workflow run
+      operationId: cancelWorkflowRun
+      parameters:
+        - name: runId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '202':
+          description: Cancellation requested
+  /approvals/{approvalId}/decision:
+    post:
+      summary: Approve or reject a workflow action
+      operationId: decideApproval
+      parameters:
+        - name: approvalId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalDecision'
+      responses:
+        '200':
+          description: Decision recorded
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+      description: Client-generated key to prevent duplicate workflow runs.
+  schemas:
+    CreateWorkflowRunRequest:
+      type: object
+      required: [workflowVersionId, inputs]
+      properties:
+        workflowVersionId:
+          type: string
+        inputs:
+          type: object
+          additionalProperties: true
+        priority:
+          type: string
+          enum: [low, normal, high]
+          default: normal
+    WorkflowRun:
+      type: object
+      required: [id, tenantId, workflowVersionId, status, createdAt]
+      properties:
+        id:
+          type: string
+        tenantId:
+          type: string
+        workflowVersionId:
+          type: string
+        status:
+          type: string
+          enum: [created, queued, running, waiting_for_approval, succeeded, failed, cancelled]
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        estimatedCostUsd:
+          type: number
+        output:
+          type: object
+          additionalProperties: true
+    ApprovalDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approved, rejected, changes_requested]
+        comment:
+          type: string

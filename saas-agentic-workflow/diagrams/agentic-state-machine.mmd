@@ -1,0 +1,28 @@
+stateDiagram-v2
+    [*] --> Created
+    Created --> Queued: validate inputs
+    Queued --> Planning: worker picked task
+    Planning --> RetrievingContext: needs knowledge
+    RetrievingContext --> CallingModel: context ready
+    Planning --> CallingModel: no retrieval needed
+    CallingModel --> EvaluatingPlan: model response
+    EvaluatingPlan --> ToolPolicyCheck: tool call proposed
+    EvaluatingPlan --> GeneratingFinalAnswer: no tool needed
+    ToolPolicyCheck --> WaitingForApproval: risky/mutating action
+    WaitingForApproval --> ToolExecution: approved
+    WaitingForApproval --> Failed: rejected or timed out
+    ToolPolicyCheck --> ToolExecution: safe/read-only action
+    ToolExecution --> CallingModel: tool result requires next reasoning step
+    ToolExecution --> GeneratingFinalAnswer: final tool result
+    GeneratingFinalAnswer --> QualityCheck
+    QualityCheck --> Completed: accepted
+    QualityCheck --> Planning: needs repair/retry
+    CallingModel --> Retrying: transient provider failure
+    ToolExecution --> Retrying: transient integration failure
+    Retrying --> Queued: backoff elapsed
+    Queued --> Cancelled: user cancels
+    Planning --> Failed: max attempts exceeded
+    ToolExecution --> Failed: non-retryable error
+    Completed --> [*]
+    Failed --> [*]
+    Cancelled --> [*]

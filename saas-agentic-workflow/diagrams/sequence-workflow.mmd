@@ -1,0 +1,48 @@
+sequenceDiagram
+    autonumber
+    actor User as Business User
+    participant Web as Web App
+    participant API as API Gateway / BFF
+    participant WF as Workflow Service
+    participant Orch as Agent Orchestrator
+    participant Queue as Event Bus / Job Queue
+    participant Worker as Agent Worker
+    participant RAG as Retrieval Service
+    participant LLM as LLM Gateway
+    participant Tool as Tool Sandbox
+    participant Approval as Human Approval
+    participant SaaS as External SaaS API
+    participant Audit as Audit / Observability
+
+    User->>Web: Start workflow with inputs
+    Web->>API: POST /workflow-runs
+    API->>API: Authenticate, authorize, validate tenant
+    API->>WF: Create run from workflow version
+    WF->>Orch: Start durable execution
+    Orch->>Audit: Record run_started
+    Orch->>Queue: Enqueue planning task
+    Queue->>Worker: Deliver task
+    Worker->>RAG: Retrieve tenant context
+    RAG-->>Worker: Relevant documents
+    Worker->>LLM: Plan next actions
+    LLM-->>Worker: Tool call proposal
+    Worker->>Tool: Validate tool policy and risk
+    alt High-risk or mutating action
+        Tool->>Approval: Create approval request
+        Approval-->>User: Ask for approval
+        User->>Approval: Approve / reject
+        Approval-->>Orch: Decision event
+    end
+    Tool->>SaaS: Execute scoped API call
+    SaaS-->>Tool: Result + external request ID
+    Tool-->>Worker: Tool result
+    Worker->>Audit: Record model/tool details
+    Worker->>Orch: Complete step
+    Orch->>Orch: Advance state machine
+    alt More steps remain
+        Orch->>Queue: Enqueue next task
+    else Workflow complete
+        Orch->>WF: Mark run succeeded
+        WF-->>API: Run result available
+        Web-->>User: Show timeline, artifacts, and final output
+    end

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agentic Workflow SaaS Architecture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap');
+  body { margin: 0; background: #020617; color: #e2e8f0; font-family: 'JetBrains Mono', monospace; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 32px; }
+  .title { display: flex; gap: 12px; align-items: center; }
+  .pulse { width: 12px; height: 12px; border-radius: 999px; background: #34d399; box-shadow: 0 0 20px #34d399; animation: pulse 1.8s infinite; }
+  @keyframes pulse { 0%,100%{opacity:.5;transform:scale(.9)} 50%{opacity:1;transform:scale(1.15)} }
+  h1 { font-size: 26px; margin: 0; }
+  .subtitle { color: #94a3b8; margin: 8px 0 24px; }
+  .card { border: 1px solid #1e293b; border-radius: 16px; background: rgba(15,23,42,.72); padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  svg { width: 100%; height: auto; display: block; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .info h3 { margin: 0 0 8px; font-size: 14px; color: #e2e8f0; }
+  .info ul { margin: 0; padding-left: 18px; color: #cbd5e1; font-size: 12px; line-height: 1.7; }
+  .footer { color: #64748b; font-size: 11px; margin-top: 18px; }
+  @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title"><div class="pulse"></div><h1>Agentic Workflow SaaS Architecture</h1></div>
+  <p class="subtitle">Multi-tenant control plane + durable execution plane for agentic automations.</p>
+  <div class="card">
+<svg viewBox="0 0 1180 760" role="img" aria-label="Agentic workflow SaaS architecture diagram">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/></pattern>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#38bdf8"/></marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#34d399"/></marker>
+    <marker id="arrowRose" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#fb7185"/></marker>
+    <style>
+      .bg { fill: url(#grid); }
+      .label { fill: #e2e8f0; font-size: 12px; font-weight: 700; }
+      .sub { fill: #94a3b8; font-size: 9px; }
+      .tiny { fill: #cbd5e1; font-size: 8px; }
+      .front { fill: rgba(8,51,68,.4); stroke: #22d3ee; }
+      .back { fill: rgba(6,78,59,.4); stroke: #34d399; }
+      .db { fill: rgba(76,29,149,.4); stroke: #a78bfa; }
+      .cloud { fill: rgba(120,53,15,.3); stroke: #fbbf24; }
+      .sec { fill: rgba(136,19,55,.4); stroke: #fb7185; }
+      .bus { fill: rgba(251,146,60,.3); stroke: #fb923c; }
+      .ext { fill: rgba(30,41,59,.5); stroke: #94a3b8; }
+      .box { stroke-width: 1.5; rx: 8; }
+      .mask { fill: #0f172a; rx: 8; }
+      .line { fill: none; stroke: #38bdf8; stroke-width: 1.4; marker-end: url(#arrow); opacity: .85; }
+      .gline { fill: none; stroke: #34d399; stroke-width: 1.4; marker-end: url(#arrowGreen); opacity: .85; }
+      .rline { fill: none; stroke: #fb7185; stroke-width: 1.4; stroke-dasharray: 5 4; marker-end: url(#arrowRose); opacity: .9; }
+      .boundary { fill: none; stroke: #fbbf24; stroke-width: 1.2; stroke-dasharray: 8 5; rx: 14; opacity: .8; }
+    </style>
+  </defs>
+  <rect width="1180" height="760" class="bg"/>
+
+  <!-- arrows behind boxes -->
+  <path class="line" d="M160 125 H250"/>
+  <path class="line" d="M350 125 H430"/>
+  <path class="line" d="M530 125 H610"/>
+  <path class="gline" d="M710 125 H800"/>
+  <path class="gline" d="M900 125 H990"/>
+  <path class="line" d="M660 170 V240"/>
+  <path class="line" d="M660 320 V385"/>
+  <path class="line" d="M660 465 V530"/>
+  <path class="line" d="M760 420 H860"/>
+  <path class="line" d="M960 420 H1050"/>
+  <path class="line" d="M560 420 H470"/>
+  <path class="line" d="M370 420 H280"/>
+  <path class="rline" d="M760 580 H860"/>
+  <path class="line" d="M560 580 H470"/>
+  <path class="line" d="M370 580 H280"/>
+
+  <rect x="30" y="35" width="1120" height="665" class="boundary"/>
+  <text x="48" y="58" class="tiny">Agentic Workflow SaaS Platform Boundary</text>
+
+  <!-- top row -->
+  <rect x="55" y="90" width="105" height="70" class="mask"/><rect x="55" y="90" width="105" height="70" class="box ext"/>
+  <text x="75" y="118" class="label">Users</text><text x="67" y="136" class="sub">builders/admins</text>
+
+  <rect x="250" y="90" width="100" height="70" class="mask"/><rect x="250" y="90" width="100" height="70" class="box front"/>
+  <text x="274" y="118" class="label">Web App</text><text x="263" y="136" class="sub">builder + inbox</text>
+
+  <rect x="430" y="90" width="100" height="70" class="mask"/><rect x="430" y="90" width="100" height="70" class="box back"/>
+  <text x="444" y="118" class="label">API/BFF</text><text x="449" y="136" class="sub">tenant auth</text>
+
+  <rect x="610" y="90" width="100" height="70" class="mask"/><rect x="610" y="90" width="100" height="70" class="box back"/>
+  <text x="625" y="112" class="label">Workflow</text><text x="632" y="128" class="label">Service</text><text x="625" y="146" class="sub">versions/runs</text>
+
+  <rect x="800" y="90" width="100" height="70" class="mask"/><rect x="800" y="90" width="100" height="70" class="box back"/>
+  <text x="815" y="112" class="label">Durable</text><text x="810" y="128" class="label">Orchestrator</text><text x="816" y="146" class="sub">state machine</text>
+
+  <rect x="990" y="90" width="100" height="70" class="mask"/><rect x="990" y="90" width="100" height="70" class="box bus"/>
+  <text x="1010" y="118" class="label">Queue</text><text x="1007" y="136" class="sub">events/jobs</text>
+
+  <!-- middle -->
+  <rect x="590" y="240" width="140" height="80" class="mask"/><rect x="590" y="240" width="140" height="80" class="box back"/>
+  <text x="616" y="270" class="label">Agent Worker</text><text x="638" y="288" class="label">Pool</text><text x="613" y="306" class="sub">planner/evaluator</text>
+
+  <rect x="590" y="385" width="140" height="80" class="mask"/><rect x="590" y="385" width="140" height="80" class="box cloud"/>
+  <text x="616" y="415" class="label">LLM Gateway</text><text x="607" y="433" class="sub">routing, policy, cost</text>
+
+  <rect x="860" y="385" width="100" height="80" class="mask"/><rect x="860" y="385" width="100" height="80" class="box ext"/>
+  <text x="878" y="418" class="label">Model</text><text x="869" y="436" class="sub">providers</text>
+
+  <rect x="1050" y="385" width="100" height="80" class="mask"/><rect x="1050" y="385" width="100" height="80" class="box ext"/>
+  <text x="1070" y="418" class="label">SaaS</text><text x="1061" y="436" class="sub">integrations</text>
+
+  <rect x="370" y="385" width="100" height="80" class="mask"/><rect x="370" y="385" width="100" height="80" class="box back"/>
+  <text x="390" y="418" class="label">RAG</text><text x="382" y="436" class="sub">retrieval</text>
+
+  <rect x="180" y="385" width="100" height="80" class="mask"/><rect x="180" y="385" width="100" height="80" class="box db"/>
+  <text x="201" y="418" class="label">Vector</text><text x="210" y="436" class="sub">DB</text>
+
+  <!-- bottom -->
+  <rect x="590" y="530" width="140" height="80" class="mask"/><rect x="590" y="530" width="140" height="80" class="box sec"/>
+  <text x="614" y="560" class="label">Tool Sandbox</text><text x="609" y="578" class="sub">allowlists + secrets</text>
+
+  <rect x="860" y="540" width="100" height="70" class="mask"/><rect x="860" y="540" width="100" height="70" class="box sec"/>
+  <text x="883" y="568" class="label">Human</text><text x="878" y="586" class="sub">approval</text>
+
+  <rect x="370" y="540" width="100" height="70" class="mask"/><rect x="370" y="540" width="100" height="70" class="box db"/>
+  <text x="394" y="568" class="label">Tenant</text><text x="395" y="586" class="sub">Postgres</text>
+
+  <rect x="180" y="540" width="100" height="70" class="mask"/><rect x="180" y="540" width="100" height="70" class="box db"/>
+  <text x="199" y="568" class="label">Artifact</text><text x="205" y="586" class="sub">Store</text>
+
+  <rect x="800" y="650" width="250" height="36" class="mask"/><rect x="800" y="650" width="250" height="36" class="box ext"/>
+  <text x="815" y="672" class="tiny">Observability + Audit: traces, metrics, immutable events</text>
+</svg>
+  </div>
+  <div class="cards">
+    <div class="card info"><h3>Execution model</h3><ul><li>Durable state machine</li><li>Queue-backed worker pool</li><li>Retries, replay, cancellation</li></ul></div>
+    <div class="card info"><h3>Safety model</h3><ul><li>Tenant isolation</li><li>Scoped credentials</li><li>Approval for risky actions</li></ul></div>
+    <div class="card info"><h3>Operations</h3><ul><li>LLM gateway for cost/policy</li><li>Full audit trail</li><li>Provider circuit breakers</li></ul></div>
+  </div>
+  <div class="footer">Generated as a self-contained HTML/SVG architecture diagram for GitHub portfolio use.</div>
+</div>
+</body>
+</html>
